@@ -1,28 +1,24 @@
-# Repository checklist
+# Roadmap / TODO
 
-Use this list to track what was updated and what you may want to do next.
+A short checklist of maintenance and improvement ideas for this repository.
 
-## Completed (this pass)
+## Done
 
-- [x] `requirements.txt` — pinned dependency ranges for the libraries used in `code/main.py`
-- [x] `.gitignore` — large/binary media patterns and common artifacts
-- [x] `README.md` — English, GitHub-friendly layout, no embedded URLs or API endpoints
-- [x] `code/main.py` — English UI strings, CLI arguments, no hardcoded machine paths
-- [x] `TODO.md` — this file
-- [x] Git index — stopped tracking `.idea/` and `.DS_Store` (they remain ignored locally)
+- [x] `requirements.txt` with pinned dependency ranges
+- [x] `.gitignore` for local audio/output/env artifacts
+- [x] README rewritten (English, usage, structure, limitations)
+- [x] `code/main.py` refactored (CLI args, single-file + batch mode)
+- [x] `LICENSE` (MIT)
+- [x] `CONTRIBUTING.md`
+- [x] GitHub Actions CI (syntax + CLI smoke test)
+- [x] Jupyter/Colab notebook (`notebooks/audio_transkript.ipynb`)
+- [x] GitHub Release with notebook link
 
-## Optional follow-ups
+## Next ideas
 
-- [ ] Add a `LICENSE` file (e.g. MIT) and mention it in the README
-- [ ] Add automated tests for chunking and document export
-- [ ] Replace IDE-specific `.idea/` in git history if you need a fully clean tree (see git filter-repo or BFG)
-
-## Files touched in this session
-
-| File | Notes |
-|------|--------|
-| `requirements.txt` | New |
-| `.gitignore` | Extended |
-| `README.md` | Rewritten |
-| `code/main.py` | Refactored |
-| `TODO.md` | New |
+- [ ] Add automated tests for chunking, summarization, and document export
+- [ ] Add optional offline/local transcription backend (e.g. Whisper) behind a flag
+- [ ] Add speaker diarization / speaker labels
+- [ ] Export formats beyond `.docx` (e.g. `.txt`, `.srt`, `.json`)
+- [ ] Add a small sample audio + expected output for demos (non-sensitive)
+- [ ] Package as an installable CLI (`pyproject.toml` / console script entry point)

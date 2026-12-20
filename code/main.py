@@ -1,11 +1,14 @@
 """
-Transcribe every audio file in the repository's audio/ folder using speech recognition,
-with chunking for length limits, then write the transcript and an offline extractive
-summary to docx/<audio file name>.docx. Files that already have a .docx are skipped.
-Requires ffmpeg on PATH for pydub to decode many formats.
+Transcribe audio files into Word (.docx) transcripts with an offline extractive summary.
 
-Usage: python code/main.py
+Modes:
+- Single file: python code/main.py input.m4a output.docx [--language id-ID]
+- Batch mode:  python code/main.py  (processes audio/ -> docx/)
+
+Requires ffmpeg on PATH for pydub to decode many formats.
 """
+
+from __future__ import annotations
 
 import argparse
 import io
@@ -17,11 +20,6 @@ import time
 from collections import Counter
 from dataclasses import dataclass
 from typing import Optional
-
-import speech_recognition as sr
-from docx import Document
-from pydub import AudioSegment
-from pydub.utils import make_chunks
 
 CHUNK_LENGTH_MS = 45000
 RECOGNITION_ATTEMPTS = 3
@@ -71,10 +69,9 @@ def format_timestamp(ms: int) -> str:
     return f"{minutes:02d}:{secs:02d}"
 
 
-def recognize_segment(
-    recognizer: sr.Recognizer, audio_data: sr.AudioData, language: str, label: str
-) -> Optional[str]:
+def recognize_segment(recognizer, audio_data, language: str, label: str) -> Optional[str]:
     """Recognize one segment, retrying transient service errors so no audio is silently lost."""
+    import speech_recognition as sr
     for attempt in range(1, RECOGNITION_ATTEMPTS + 1):
         try:
             return recognizer.recognize_google(audio_data, language=language)
@@ -92,6 +89,10 @@ def recognize_segment(
 
 def transcribe_long_audio(path_audio: str, language: str = "id-ID") -> list[Segment]:
     """Split audio into chunks, transcribe each, return one Segment per chunk."""
+    import speech_recognition as sr
+    from pydub import AudioSegment
+    from pydub.utils import make_chunks
+
     recognizer = sr.Recognizer()
 
     print(f"Loading file: {path_audio}")
@@ -197,6 +198,8 @@ def save_to_word(
     source_name: str,
     path_out: str,
 ) -> None:
+    from docx import Document
+
     doc = Document()
     doc.add_heading(os.path.splitext(source_name)[0], 0)
 
@@ -246,9 +249,19 @@ def positive_int(value: str) -> int:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Transcribe every audio file in audio/ and save each transcript with a "
-            "summary as docx/<audio file name>.docx."
+            "Transcribe an audio file (or all files in audio/) into a Word (.docx) "
+            "transcript with an automatic extractive summary."
         )
+    )
+    parser.add_argument(
+        "input",
+        nargs="?",
+        help="Path to an audio file. If omitted, process all audio files in audio/.",
+    )
+    parser.add_argument(
+        "output",
+        nargs="?",
+        help="Output .docx path (only used with a single input file).",
     )
     parser.add_argument(
         "--language",
@@ -290,6 +303,24 @@ def process_file(
 def main() -> int:
     args = parse_args()
 
+    # Single-file mode: python code/main.py input.mp3 output.docx
+    if args.input:
+        input_path = args.input
+        if not os.path.isfile(input_path):
+            print(f"Audio file not found: {input_path}", file=sys.stderr)
+            return 1
+        if args.output:
+            output_path = args.output
+        else:
+            base = os.path.splitext(os.path.basename(input_path))[0]
+            output_path = os.path.join(os.getcwd(), base + ".docx")
+        out_dir = os.path.dirname(os.path.abspath(output_path))
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+        ok = process_file(input_path, output_path, args.language, args.summary_points)
+        return 0 if ok else 1
+
+    # Batch mode: process every audio file in audio/ -> docx/
     if not os.path.isdir(AUDIO_DIR):
         print(f"Audio folder not found: {AUDIO_DIR}", file=sys.stderr)
         return 1
