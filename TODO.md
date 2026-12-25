@@ -16,7 +16,7 @@ A short checklist of maintenance and improvement ideas for this repository.
 
 ## Next ideas
 
-- [ ] Add automated tests for chunking, summarization, and document export
+- [ ] Add automated tests for chunking and document export
 - [ ] Add optional offline/local transcription backend (e.g. Whisper) behind a flag
 - [ ] Add speaker diarization / speaker labels
 - [ ] Export formats beyond `.docx` (e.g. `.txt`, `.srt`, `.json`)

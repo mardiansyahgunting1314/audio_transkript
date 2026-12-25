@@ -145,9 +145,10 @@ The generated `.docx` contains:
 .
 ├── .github/workflows/ci.yml      # Basic CI (syntax + CLI smoke test)
 ├── code/
-│   └── main.py                   # Transcription CLI / script
+│   └── main.py                   # Transcription CLI and classes
 ├── notebooks/
 │   └── audio_transkript.ipynb    # Colab-friendly notebook version
+├── tests/                        # Unit tests (no network needed)
 ├── .gitignore
 ├── CONTRIBUTING.md
 ├── LICENSE
@@ -169,6 +170,14 @@ Local (gitignored) working folders:
 3. Each chunk is transcribed with `speech_recognition` using the selected language.
 4. An offline extractive summary scores passages by frequent content words and selects representative passages across the recording.
 5. A `.docx` report is written with `python-docx`.
+
+In `code/main.py` these steps are handled by `SpeechTranscriber`, `ExtractiveSummarizer` and `WordReportWriter`, coordinated by `TranscriptionJob`.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
 
 ## Limitations
 

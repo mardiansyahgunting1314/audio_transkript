@@ -29,6 +29,7 @@ Before opening a pull request, at minimum run:
 ```bash
 python -m py_compile code/main.py
 python code/main.py --help
+python -m unittest discover -s tests
 ```
 
 If you have a small sample audio file locally, also do a quick end-to-end run:
