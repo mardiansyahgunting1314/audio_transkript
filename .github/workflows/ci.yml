@@ -8,7 +8,7 @@ on:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Python 3.9 is not available on newer images
     strategy:
       matrix:
         python-version: ["3.9", "3.11", "3.12"]
